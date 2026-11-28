@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 find_package(OpenMP REQUIRED)
 
-add_subdirectory(ext/catch)
+add_subdirectory(ext)
 
 add_subdirectory(lib)
 

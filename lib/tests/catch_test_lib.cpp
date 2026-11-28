@@ -3,5 +3,5 @@
 
 TEST_CASE("ImageEnhancerLib basic functionality", "[ImageEnhancerLib]") {
     // Example test case
-    REQUIRE(test_parallel() == 0);
+    REQUIRE(img_enh::test_parallel() == 0);
 }

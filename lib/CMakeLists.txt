@@ -6,7 +6,7 @@ add_library(ImageEnhancerLib STATIC)
 file(GLOB_RECURSE LIB_SOURCES "src/*.cpp")
 target_sources(ImageEnhancerLib PRIVATE ${LIB_SOURCES})
 target_include_directories(ImageEnhancerLib PUBLIC "include")
-target_link_libraries(ImageEnhancerLib PUBLIC OpenMP::OpenMP_CXX)
+target_link_libraries(ImageEnhancerLib PUBLIC OpenMP::OpenMP_CXX PUBLIC stb)
 
 
 # second target are tests
