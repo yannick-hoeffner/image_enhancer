@@ -25,8 +25,8 @@ ctest
 # Format the code
 
 This software uses [clang-format](https://clang.llvm.org/docs/ClangFormat.html) for automatically formatting the cpp code.
-Use the following command from the root directory:
+Use the following script from the root directory:
 
 ```bash
-find . -iname '*.hpp' -o -iname '*.cpp' | xargs clang-format -i
+./format.sh
 ```
