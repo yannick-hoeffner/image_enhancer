@@ -35,7 +35,7 @@ TEST_CASE("Bradley threshold matches direct clipped window sums") {
                 const int pixel = *image.get_by_coords(x, y);
                 const int threshold = 85 * sum / 100;
                 REQUIRE(result.data[y * width + x] ==
-                        (pixel * count < threshold ? 0 : 255));
+                        (pixel * count <= threshold ? 0 : 255));
             }
         }
     }

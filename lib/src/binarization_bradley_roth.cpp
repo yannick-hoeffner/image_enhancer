@@ -44,13 +44,13 @@ Image<unsigned char> binarization_bradley_roth(const Image<unsigned char>& image
         }
     }
 
-    // TODO: parallelize
     // 2. Second pass applies the Roth and Bradley thresholding algorithm
     const std::size_t s = window_size / 2;
     Image<unsigned char> output{
         static_cast<int>(width), static_cast<int>(height), 1,
         std::make_unique<unsigned char[]>(width * height)};
 
+#pragma omp parallel for schedule(static)
     for (std::size_t y = 0; y < height; ++y) {
         for (std::size_t x = 0; x < width; ++x) {
             const std::size_t x1 =
@@ -77,7 +77,7 @@ Image<unsigned char> binarization_bradley_roth(const Image<unsigned char>& image
             const auto threshold =
                 static_cast<std::uint64_t>(sum * (100 - percent) / 100);
             output.data.get()[y * width + x] =
-                (pixel * count < threshold) ? 0 : 255;
+                (pixel * count <= threshold) ? 0 : 255;
         }
     }
 
