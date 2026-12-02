@@ -6,9 +6,9 @@
 namespace img_enh {
 
 /**
- * Load image and store it in an 8bit buffer.
+ * Load an image as grayscale with one 8-bit value per pixel.
  * @param filename Path to the image file.
- * @return Image<unsigned char> Loaded image in an 8bit buffer.
+ * @return Loaded grayscale image, or an empty image if decoding fails.
  */
 Image<unsigned char> load_image_u8(const char* filename);
 
@@ -17,7 +17,7 @@ Image<unsigned char> load_image_u8(const char* filename);
  * @param filename Path to the image file.
  * @return Image<unsigned short> Loaded image in a 16bit buffer.
  */
-Image<unsigned short> load_image_u16(const char* filename);
+// Image<unsigned short> load_image_u16(const char* filename);
 
 /**
  * Load image and store it in a single precision floating point buffer.
@@ -25,7 +25,7 @@ Image<unsigned short> load_image_u16(const char* filename);
  * @return Image<float> Loaded image in a single precision floating point
  * buffer.
  */
-Image<float> load_image_f(const char* filename);
+// Image<float> load_image_f(const char* filename);
 
 /**
  * Enum for selecting the image format when storing an image.
