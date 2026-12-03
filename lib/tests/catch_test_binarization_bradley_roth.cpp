@@ -44,8 +44,8 @@ TEST_CASE("Bradley threshold matches direct clipped window sums") {
 }
 
 TEST_CASE("Bradley threshold includes pixels exactly at the local cutoff") {
-    img_enh::Image<unsigned char> image{
-        3, 1, 1, std::make_unique<unsigned char[]>(3)};
+    img_enh::Image<unsigned char> image{3, 1, 1,
+                                        std::make_unique<unsigned char[]>(3)};
     image.data[0] = 158;
     image.data[1] = 79;
     image.data[2] = 158;

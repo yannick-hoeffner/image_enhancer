@@ -32,7 +32,7 @@ Image<unsigned char> binarization_sauvola(const Image<unsigned char>& image,
     std::vector<std::uint64_t> integral_image(width * height, 0);
     std::vector<std::uint64_t> squared_integral_image(width * height, 0);
 
-    // First pass computes the integral images of intensities and their squares.
+    // First pass computes the integral images of intensities and their squares
     for (std::size_t y = 0; y < height; ++y) {
         std::uint64_t row_sum = 0;
         std::uint64_t row_squared_sum = 0;

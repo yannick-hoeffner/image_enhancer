@@ -70,7 +70,7 @@ Image<unsigned char> binarization_bradley_roth(
 
             const std::uint64_t pixel = image.data[y * width + x];
 
-            // Multiply both sides by count to compare against the local mean.
+            // Multiply both sides by count to compare against the local mean
             const auto threshold = sum * (100 - percent) / 100;
             output.data.get()[y * width + x] =
                 (pixel * count <= threshold) ? 0 : 255;
