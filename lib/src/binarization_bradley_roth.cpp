@@ -2,20 +2,18 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <limits>
 #include <stdexcept>
 #include <vector>
 
 namespace img_enh {
 
-Image<unsigned char> binarization_bradley_roth(const Image<unsigned char>& image,
-                                        int window_size, int percent) {
+Image<unsigned char> binarization_bradley_roth(
+    const Image<unsigned char>& image, int window_size, int percent) {
     if (!image.data || image.width <= 0 || image.height <= 0 ||
-        image.channels < 1 || image.channels > 4) {
-        throw std::invalid_argument(
-            "Expected a nonempty image with 1 to 4 channels");
+        image.channels != 1) {
+        throw std::invalid_argument("Expected a nonempty image");
     }
-    if (window_size <= 0 || (window_size > 0 && window_size % 2 == 0)) {
+    if (window_size < 0 || (window_size > 0 && window_size % 2 == 0)) {
         throw std::invalid_argument(
             "Window size must be zero or a positive odd number");
     }
@@ -38,27 +36,27 @@ Image<unsigned char> binarization_bradley_roth(const Image<unsigned char>& image
             if (y == 0) {
                 integral_image[index] = row_sum;
             } else {
-                integral_image[index] =
-                    row_sum + integral_image[(y - 1) * width + x];
+                const auto above = (y - 1) * width + x;
+                integral_image[index] = row_sum + integral_image[above];
             }
         }
     }
 
-    // 2. Second pass applies the Roth and Bradley thresholding algorithm
-    const std::size_t s = window_size / 2;
+    // Default window size of 1/8th of the image width if not specified
+    const std::size_t radius =
+        window_size == 0 ? image.width / 16 : window_size / 2;
     Image<unsigned char> output{
         static_cast<int>(width), static_cast<int>(height), 1,
         std::make_unique<unsigned char[]>(width * height)};
 
+    // 2. Second pass applies the Roth and Bradley thresholding algorithm
 #pragma omp parallel for schedule(static)
     for (std::size_t y = 0; y < height; ++y) {
         for (std::size_t x = 0; x < width; ++x) {
-            const std::size_t x1 =
-                std::max<int64_t>(0, static_cast<int64_t>(x) - s);
-            const std::size_t y1 =
-                std::max<int64_t>(0, static_cast<int64_t>(y) - s);
-            const std::size_t x2 = std::min(width - 1, x + s);
-            const std::size_t y2 = std::min(height - 1, y + s);
+            const std::size_t x1 = x - std::min(x, radius);
+            const std::size_t y1 = y - std::min(y, radius);
+            const std::size_t x2 = std::min(width - 1, x + radius);
+            const std::size_t y2 = std::min(height - 1, y + radius);
 
             const std::size_t count = (x2 - x1 + 1) * (y2 - y1 + 1);
             const std::uint64_t sum =
@@ -70,12 +68,10 @@ Image<unsigned char> binarization_bradley_roth(const Image<unsigned char>& image
                 (x1 > 0 && y1 > 0 ? integral_image[(y1 - 1) * width + (x1 - 1)]
                                   : 0);  // Area above and to the left
 
-            const double local_mean = static_cast<double>(sum) / count;
-            const double pixel =
-                static_cast<double>(image.data.get()[y * width + x]);
+            const std::uint64_t pixel = image.data[y * width + x];
 
-            const auto threshold =
-                static_cast<std::uint64_t>(sum * (100 - percent) / 100);
+            // Multiply both sides by count to compare against the local mean.
+            const auto threshold = sum * (100 - percent) / 100;
             output.data.get()[y * width + x] =
                 (pixel * count <= threshold) ? 0 : 255;
         }

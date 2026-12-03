@@ -14,12 +14,14 @@ TEST_CASE("Bradley threshold matches direct clipped window sums") {
         }
     }
 
-    for (int window : {1, 3, 5, 41}) {
-        const auto result = img_enh::binarization_bradley_roth(image, window);
+    for (int window : {0, 1, 3, 5, 41}) {
+        const auto result =
+            window == 0 ? img_enh::binarization_bradley_roth(image)
+                        : img_enh::binarization_bradley_roth(image, window);
         REQUIRE(result.channels == 1);
         REQUIRE(result.width == width);
         REQUIRE(result.height == height);
-        const int radius = window / 2;
+        const int radius = window == 0 ? 1 : window / 2;
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
                 int sum = 0, count = 0;
@@ -39,4 +41,15 @@ TEST_CASE("Bradley threshold matches direct clipped window sums") {
             }
         }
     }
+}
+
+TEST_CASE("Bradley threshold includes pixels exactly at the local cutoff") {
+    img_enh::Image<unsigned char> image{
+        3, 1, 1, std::make_unique<unsigned char[]>(3)};
+    image.data[0] = 158;
+    image.data[1] = 79;
+    image.data[2] = 158;
+
+    const auto result = img_enh::binarization_bradley_roth(image, 3, 40);
+    REQUIRE(result.data[1] == 0);
 }

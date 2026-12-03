@@ -43,16 +43,14 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    const int window_size = 2 * (image.width / 16) + 1; // Paper suggests 1/8 of the image width, we need an odd number
-    const int threshold = 15; // Paper suggests 15% of the local mean
-    const auto output =
-        img_enh::binarization_bradley_roth(image, window_size, threshold);
+    const auto output = img_enh::binarization_bradley_roth(image);
 
     const std::filesystem::path file_path(filename);
     const auto output_path =
         file_path.parent_path() / ("output_" + file_path.filename().string());
 
-    if (!img_enh::store_image(output_path.string().c_str(), output, img_enh::PNG)) {
+    if (!img_enh::store_image(output_path.string().c_str(), output,
+                              img_enh::PNG)) {
         std::cerr << "Error: Could not write " << output_path << '\n';
         return 1;
     }
