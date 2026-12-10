@@ -14,7 +14,7 @@ namespace img_enh {
  * @return Single-channel image containing black (0) and white (255).
  * @throws std::invalid_argument For invalid image metadata or parameters.
  */
-Image<unsigned char> binarization_nick(const Image<unsigned char>& image,
-                                       int window_size = 19, double k = -0.2);
+Image<> binarization_nick(const Image<>& image, int window_size = 19,
+                          double k = -0.2);
 
 }  // namespace img_enh

@@ -16,7 +16,7 @@ int test_parallel() {
     return 0;
 }
 
-int dummy_image_function(img_enh::Image<unsigned char>& image) {
+int dummy_image_function(Image<>& image) {
     int x_third = image.width / 3;
 // since the image struct only holds pointers to the image data,
 // it is safe to declare this variable shared in openmp

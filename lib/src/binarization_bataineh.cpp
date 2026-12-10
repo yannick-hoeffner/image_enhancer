@@ -10,8 +10,7 @@
 
 namespace img_enh {
 
-Image<unsigned char> binarization_bataineh(const Image<unsigned char>& image,
-                                           int window_size) {
+Image<> binarization_bataineh(const Image<>& image, int window_size) {
     if (!image.data || image.width <= 0 || image.height <= 0 ||
         image.channels != 1) {
         throw std::invalid_argument("Expected a nonempty grayscale image");
@@ -61,7 +60,8 @@ Image<unsigned char> binarization_bataineh(const Image<unsigned char>& image,
         double deviation;
     };
 
-    // Lambda to compute the mean and standard deviation of a window centered at (x, y)
+    // Lambda to compute the mean and standard deviation of a window centered at
+    // (x, y)
     const auto window_statistics = [&](std::size_t x, std::size_t y) {
         const std::size_t x1 = x - std::min(x, top_left_radius);
         const std::size_t y1 = y - std::min(y, top_left_radius);
@@ -90,8 +90,10 @@ Image<unsigned char> binarization_bataineh(const Image<unsigned char>& image,
         const double variance = squared_sum / count - mean * mean;
 
         return WindowStatistics{
-            mean / max_intensity, // Window mean normalized to [0, 1]
-            std::sqrt(std::max(0.0, variance)) / max_intensity}; // Window standard deviation normalized to [0, 1]
+            mean / max_intensity,  // Window mean normalized to [0, 1]
+            std::sqrt(std::max(0.0, variance)) /
+                max_intensity};  // Window standard deviation normalized to [0,
+                                 // 1]
     };
 
     // Equation (5) normalizes each deviation using the image-wide extrema
@@ -108,8 +110,8 @@ Image<unsigned char> binarization_bataineh(const Image<unsigned char>& image,
     }
 
     const double deviation_range = max_deviation - min_deviation;
-    Image<unsigned char> output{image.width, image.height, 1,
-                                std::make_unique<unsigned char[]>(pixel_count)};
+    Image<> output{image.width, image.height, 1,
+                   make_aligned_buffer(pixel_count)};
 
     // Apply equations (4) and (6) on intensities scaled to [0, 1]
 #pragma omp parallel for schedule(static)

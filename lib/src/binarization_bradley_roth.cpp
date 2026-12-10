@@ -7,8 +7,8 @@
 
 namespace img_enh {
 
-Image<unsigned char> binarization_bradley_roth(
-    const Image<unsigned char>& image, int window_size, int percent) {
+Image<> binarization_bradley_roth(const Image<>& image, int window_size,
+                                  int percent) {
     if (!image.data || image.width <= 0 || image.height <= 0 ||
         image.channels != 1) {
         throw std::invalid_argument("Expected a nonempty image");
@@ -45,9 +45,8 @@ Image<unsigned char> binarization_bradley_roth(
     // Default window size of 1/8th of the image width if not specified
     const std::size_t radius =
         window_size == 0 ? image.width / 16 : window_size / 2;
-    Image<unsigned char> output{
-        static_cast<int>(width), static_cast<int>(height), 1,
-        std::make_unique<unsigned char[]>(width * height)};
+    Image<> output{static_cast<int>(width), static_cast<int>(height), 1,
+                   make_aligned_buffer(width * height)};
 
     // 2. Second pass applies the Roth and Bradley thresholding algorithm
 #pragma omp parallel for schedule(static)

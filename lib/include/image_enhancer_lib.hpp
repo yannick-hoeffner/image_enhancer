@@ -1,17 +1,58 @@
 #pragma once
 
+#include <cstddef>
 #include <memory>
+#include <new>
 
 namespace img_enh {
 
+// 64 bytes on x86-64
+constexpr std::size_t CACHE_SIZE = 64;
+
+/**
+ * Custom deleter for aligned memory allocation.
+ *
+ * @tparam T Data type of the allocated array.
+ * @tparam Align Memory alignment in bytes.
+ */
+template <typename T = unsigned char, std::size_t Align = CACHE_SIZE>
+struct AlignedDeleter {
+    void operator()(T* data) const noexcept {
+        ::operator delete[](data, std::align_val_t{Align});
+    }
+};
+
+/**
+ * Custom typedef alternative to std::unique_ptr for aligned memory allocation.
+ *
+ * @tparam T Data type of the allocated array.
+ * @tparam Align Memory alignment in bytes.
+ */
+template <typename T = unsigned char, std::size_t Align = CACHE_SIZE>
+using AlignedUniquePtr = std::unique_ptr<T[], AlignedDeleter<T, Align>>;
+
+/**
+ * Custom alternative to std::make_unique<T[]> for aligned memory allocation.
+ *
+ * @tparam T Data type of the allocated array.
+ * @tparam Align Memory alignment in bytes.
+ * @param n Number of elements to allocate.
+ * @return AlignedUniquePtr<T, Align> Smart pointer managing the aligned memory.
+ */
+template <typename T = unsigned char, std::size_t Align = CACHE_SIZE>
+inline AlignedUniquePtr<T, Align> make_aligned_buffer(std::size_t n) {
+    return AlignedUniquePtr<T, Align>(new (std::align_val_t{Align}) T[n]());
+}
+
 /**
  * Structure to hold image data.
- * Data is stored consecutively row-wise in memory, starting from top-left pixel
- * and each pixel consists of `channels` consecutive values.
+ * Data is stored cache-aligned, consecutivele, row-wise in memory, starting
+ * from top-left pixel and each pixel consists of `channels` consecutive values.
  *
  * @tparam T Data type of the image buffer.
+ * @tparam Align Memory alignment in bytes.
  */
-template <typename T>
+template <typename T = unsigned char, std::size_t Align = CACHE_SIZE>
 struct Image {
     /**
      * Width of the image.
@@ -29,7 +70,7 @@ struct Image {
     /**
      * Smart pointer to the image buffer which automatically manages memory.
      */
-    std::unique_ptr<T[]> data;
+    AlignedUniquePtr<T, Align> data;
 
     /**
      * Get a pointer to the pixel at the specified coordinates.
@@ -48,6 +89,6 @@ struct Image {
 
 int test_parallel();
 
-int dummy_image_function(Image<unsigned char>& image);
+int dummy_image_function(Image<>& image);
 
 }  // namespace img_enh

@@ -6,8 +6,8 @@
 TEST_CASE("Bradley threshold matches direct clipped window sums") {
     constexpr int width = 17;
     constexpr int height = 7;
-    img_enh::Image<unsigned char> image{
-        width, height, 1, std::make_unique<unsigned char[]>(width * height)};
+    img_enh::Image<> image{width, height, 1,
+                           img_enh::make_aligned_buffer(width * height)};
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             *image.get_by_coords(x, y) = (17 * x + 41 * y) % 256;
@@ -44,8 +44,7 @@ TEST_CASE("Bradley threshold matches direct clipped window sums") {
 }
 
 TEST_CASE("Bradley threshold includes pixels exactly at the local cutoff") {
-    img_enh::Image<unsigned char> image{3, 1, 1,
-                                        std::make_unique<unsigned char[]>(3)};
+    img_enh::Image<> image{3, 1, 1, img_enh::make_aligned_buffer(3)};
     image.data[0] = 158;
     image.data[1] = 79;
     image.data[2] = 158;

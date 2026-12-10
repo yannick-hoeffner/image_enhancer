@@ -11,8 +11,8 @@
 TEST_CASE("Local thresholds match direct calculations on clipped windows") {
     constexpr int width = 29;
     constexpr int height = 27;
-    img_enh::Image<unsigned char> image{
-        width, height, 1, std::make_unique<unsigned char[]>(width * height)};
+    img_enh::Image<> image{width, height, 1,
+                           img_enh::make_aligned_buffer(width * height)};
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             image.data[y * width + x] = (17 * x + 41 * y) % 256;
@@ -69,8 +69,7 @@ TEST_CASE("Local thresholds match direct calculations on clipped windows") {
 }
 
 TEST_CASE("Local thresholds accept custom parameters and one-pixel windows") {
-    img_enh::Image<unsigned char> image{3, 1, 1,
-                                        std::make_unique<unsigned char[]>(3)};
+    img_enh::Image<> image{3, 1, 1, img_enh::make_aligned_buffer(3)};
     image.data[0] = 100;
     image.data[1] = 76;
     image.data[2] = 100;
@@ -85,14 +84,14 @@ TEST_CASE("Local thresholds accept custom parameters and one-pixel windows") {
 }
 
 TEST_CASE("Local thresholds reject invalid image metadata and parameters") {
-    img_enh::Image<unsigned char> image{1, 1, 1, nullptr};
+    img_enh::Image<> image{1, 1, 1, nullptr};
     REQUIRE_THROWS_AS(img_enh::binarization_niblack(image),
                       std::invalid_argument);
     REQUIRE_THROWS_AS(img_enh::binarization_nick(image), std::invalid_argument);
     REQUIRE_THROWS_AS(img_enh::binarization_sauvola(image),
                       std::invalid_argument);
 
-    image.data = std::make_unique<unsigned char[]>(1);
+    image.data = img_enh::make_aligned_buffer(1);
     REQUIRE_THROWS_AS(img_enh::binarization_niblack(image, 0),
                       std::invalid_argument);
     REQUIRE_THROWS_AS(img_enh::binarization_nick(image, 2),

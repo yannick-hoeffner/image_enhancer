@@ -37,7 +37,7 @@ int main(int argc, char* argv[]) {
         return usage();
     }
 
-    const auto image = img_enh::load_image_u8(filename);
+    const auto image = img_enh::load_image(filename);
     if (!image.data) {
         std::cerr << "Error: Could not load " << filename << '\n';
         return 1;

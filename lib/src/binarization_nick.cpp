@@ -9,8 +9,7 @@
 
 namespace img_enh {
 
-Image<unsigned char> binarization_nick(const Image<unsigned char>& image,
-                                       int window_size, double k) {
+Image<> binarization_nick(const Image<>& image, int window_size, double k) {
     if (!image.data || image.width <= 0 || image.height <= 0 ||
         image.channels != 1) {
         throw std::invalid_argument("Expected a nonempty grayscale image");
@@ -50,9 +49,8 @@ Image<unsigned char> binarization_nick(const Image<unsigned char>& image,
     }
 
     const std::size_t radius = window_size / 2;
-    Image<unsigned char> output{
-        image.width, image.height, 1,
-        std::make_unique<unsigned char[]>(width * height)};
+    Image<> output{image.width, image.height, 1,
+                   make_aligned_buffer(width * height)};
 
 #pragma omp parallel for schedule(static)
     for (std::size_t y = 0; y < height; ++y) {

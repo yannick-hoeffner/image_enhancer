@@ -15,8 +15,7 @@ namespace img_enh {
  * @return Single-channel image containing black (0) and white (255).
  * @throws std::invalid_argument For invalid image metadata or parameters.
  */
-Image<unsigned char> binarization_sauvola(const Image<unsigned char>& image,
-                                          int window_size = 15, double k = 0.2,
-                                          double r = 128.0);
+Image<> binarization_sauvola(const Image<>& image, int window_size = 15,
+                             double k = 0.2, double r = 128.0);
 
 }  // namespace img_enh
