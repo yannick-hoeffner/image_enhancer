@@ -61,24 +61,26 @@ int store_image_ppm(const std::filesystem::path& filename,
     }
 
     file << "P3\n" << image.width << " " << image.height << "\n255\n";
+    const auto pixel_count =
+        static_cast<std::size_t>(image.width) * image.height;
 
     if (image.channels == 1) {
-        for (std::size_t i = 0;
-             i < static_cast<std::size_t>(image.width) * image.height; ++i) {
+        for (std::size_t i = 0; i < pixel_count; ++i) {
             const auto value = static_cast<int>(image.data[i]);
             file << value << " " << value << " " << value << "\n";
         }
     } else if (image.channels == 3) {
-        for (std::size_t i = 0;
-             i < static_cast<std::size_t>(image.width) * image.height; i += 3) {
-            const auto r = static_cast<int>(image.data[i]);
-            const auto g = static_cast<int>(image.data[i + 1]);
-            const auto b = static_cast<int>(image.data[i + 2]);
+        for (std::size_t i = 0; i < pixel_count; ++i) {
+            const auto pixel_index = i * 3;
+            const auto r = static_cast<int>(image.data[pixel_index]);
+            const auto g = static_cast<int>(image.data[pixel_index + 1]);
+            const auto b = static_cast<int>(image.data[pixel_index + 2]);
             file << r << " " << g << " " << b << "\n";
         }
     }
 
-    return 1;
+    file.close();
+    return file ? 1 : 0;
 }
 
 int store_image_pgm(const std::filesystem::path& filename,
@@ -99,7 +101,8 @@ int store_image_pgm(const std::filesystem::path& filename,
         file << value << "\n";
     }
 
-    return 1;
+    file.close();
+    return file ? 1 : 0;
 }
 
 int store_image_pbm(const std::filesystem::path& filename,
@@ -120,7 +123,8 @@ int store_image_pbm(const std::filesystem::path& filename,
         file << value << "\n";
     }
 
-    return 1;
+    file.close();
+    return file ? 1 : 0;
 }
 
 }  // namespace img_enh
