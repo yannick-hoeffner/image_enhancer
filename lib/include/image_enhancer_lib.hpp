@@ -46,7 +46,7 @@ inline AlignedUniquePtr<T, Align> make_aligned_buffer(std::size_t n) {
 
 /**
  * Structure to hold image data.
- * Data is stored cache-aligned, consecutivele, row-wise in memory, starting
+ * Data is stored cache-aligned, consecutive, row-wise in memory, starting
  * from top-left pixel and each pixel consists of `channels` consecutive values.
  *
  * @tparam T Data type of the image buffer.

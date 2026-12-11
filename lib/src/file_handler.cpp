@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <fstream>
 
 #include "stb_image.h"
+#include "stb_image_write.h"
 
 namespace img_enh {
 
@@ -24,6 +26,101 @@ Image<> load_image(const char* filename) {
     std::copy_n(decoded.get(), pixel_count, data.get());
 
     return {width, height, STBI_grey, std::move(data)};
+}
+
+int store_image_png(const std::filesystem::path& filename,
+                    const Image<>& image) {
+    const auto output_path = std::filesystem::path(filename) += ".png";
+    return stbi_write_png(output_path.string().c_str(), image.width,
+                          image.height, image.channels, image.data.get(),
+                          image.width * image.channels);
+}
+
+int store_image_jpg(const std::filesystem::path& filename,
+                    const Image<>& image) {
+    const auto output_path = std::filesystem::path(filename) += ".jpg";
+    return stbi_write_jpg(output_path.string().c_str(), image.width,
+                          image.height, image.channels, image.data.get(), 100);
+}
+
+int store_image_bmp(const std::filesystem::path& filename,
+                    const Image<>& image) {
+    const auto output_path = std::filesystem::path(filename) += ".bmp";
+    return stbi_write_bmp(output_path.string().c_str(), image.width,
+                          image.height, image.channels, image.data.get());
+}
+
+int store_image_ppm(const std::filesystem::path& filename,
+                    const Image<>& image) {
+    if (image.channels != 1 && image.channels != 3) {
+        return 0;
+    }
+    std::ofstream file(std::filesystem::path(filename) += ".ppm");
+    if (!file) {
+        return 0;
+    }
+
+    file << "P3\n" << image.width << " " << image.height << "\n255\n";
+
+    if (image.channels == 1) {
+        for (std::size_t i = 0;
+             i < static_cast<std::size_t>(image.width) * image.height; ++i) {
+            const auto value = static_cast<int>(image.data[i]);
+            file << value << " " << value << " " << value << "\n";
+        }
+    } else if (image.channels == 3) {
+        for (std::size_t i = 0;
+             i < static_cast<std::size_t>(image.width) * image.height; i += 3) {
+            const auto r = static_cast<int>(image.data[i]);
+            const auto g = static_cast<int>(image.data[i + 1]);
+            const auto b = static_cast<int>(image.data[i + 2]);
+            file << r << " " << g << " " << b << "\n";
+        }
+    }
+
+    return 1;
+}
+
+int store_image_pgm(const std::filesystem::path& filename,
+                    const Image<>& image) {
+    if (image.channels != 1) {
+        return 0;
+    }
+    std::ofstream file(std::filesystem::path(filename) += ".pgm");
+    if (!file) {
+        return 0;
+    }
+
+    file << "P2\n" << image.width << " " << image.height << "\n255\n";
+
+    for (std::size_t i = 0;
+         i < static_cast<std::size_t>(image.width) * image.height; ++i) {
+        const auto value = static_cast<int>(image.data[i]);
+        file << value << "\n";
+    }
+
+    return 1;
+}
+
+int store_image_pbm(const std::filesystem::path& filename,
+                    const Image<>& image) {
+    if (image.channels != 1) {
+        return 0;
+    }
+    std::ofstream file(std::filesystem::path(filename) += ".pbm");
+    if (!file) {
+        return 0;
+    }
+
+    file << "P1\n" << image.width << " " << image.height << "\n";
+
+    for (std::size_t i = 0;
+         i < static_cast<std::size_t>(image.width) * image.height; ++i) {
+        const auto value = static_cast<int>(image.data[i] < 128);
+        file << value << "\n";
+    }
+
+    return 1;
 }
 
 }  // namespace img_enh

@@ -1,7 +1,8 @@
 #pragma once
 
+#include <filesystem>
+
 #include "image_enhancer_lib.hpp"
-#include "stb_image_write.h"
 
 namespace img_enh {
 
@@ -13,35 +14,57 @@ namespace img_enh {
 Image<> load_image(const char* filename);
 
 /**
- * Enum for selecting the image format when storing an image.
+ * Store an image as PNG.
+ * @param filename Path to the output file (without extension).
+ * @param image Image to store.
+ * @return Non-zero on success, zero on failure.
  */
-enum image_format { PNG, JPEG, BMP };
+int store_image_png(const std::filesystem::path& filename,
+                    const Image<>& image);
 
 /**
- * Store an image to a file in the specified format.
- * @tparam T Data type of the image buffer.
- * @param filename Path to the output image file.
- * @param image Image object containing the image data.
- * @param format Format to store the image in (PNG, JPEG, BMP).
- * @return int Status code (0 for failure, non-zero for success).
+ * Store an image as JPEG.
+ * @param filename Path to the output file (without extension).
+ * @param image Image to store.
+ * @return Non-zero on success, zero on failure.
  */
-template <typename T = unsigned char, std::size_t Align = CACHE_SIZE>
-int store_image(const char* filename, const Image<T, Align>& image,
-                image_format format) {
-    switch (format) {
-        case PNG:
-            return stbi_write_png(filename, image.width, image.height,
-                                  image.channels, image.data.get(),
-                                  image.width * image.channels);
-        case JPEG:
-            return stbi_write_jpg(filename, image.width, image.height,
-                                  image.channels, image.data.get(), 100);
-        case BMP:
-            return stbi_write_bmp(filename, image.width, image.height,
-                                  image.channels, image.data.get());
-        default:
-            return 0;  // Unsupported format
-    }
-}
+int store_image_jpg(const std::filesystem::path& filename,
+                    const Image<>& image);
+
+/**
+ * Store an image as BMP.
+ * @param filename Path to the output file (without extension).
+ * @param image Image to store.
+ * @return Non-zero on success, zero on failure.
+ */
+int store_image_bmp(const std::filesystem::path& filename,
+                    const Image<>& image);
+
+/**
+ * Store an image as PPM.
+ * @param filename Path to the output file (without extension).
+ * @param image Image to store.
+ * @return Non-zero on success, zero on failure.
+ */
+int store_image_ppm(const std::filesystem::path& filename,
+                    const Image<>& image);
+
+/**
+ * Store an image as PGM.
+ * @param filename Path to the output file (without extension).
+ * @param image Image to store.
+ * @return Non-zero on success, zero on failure.
+ */
+int store_image_pgm(const std::filesystem::path& filename,
+                    const Image<>& image);
+
+/**
+ * Store an image as PBM.
+ * @param filename Path to the output file (without extension).
+ * @param image Image to store.
+ * @return Non-zero on success, zero on failure.
+ */
+int store_image_pbm(const std::filesystem::path& filename,
+                    const Image<>& image);
 
 }  // namespace img_enh
