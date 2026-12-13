@@ -43,12 +43,12 @@ Image<> binarization_su(const Image<>& image, int window_size,
 #pragma omp parallel for schedule(static) reduction(min : min_contrast) \
     reduction(max : max_contrast)
     for (std::size_t y = 0; y < height; ++y) {
-        const std::size_t y1 = std::max(y - 1, std::size_t(0));
+        const std::size_t y1 = (y == 0 ? 0 : y - 1);
         const std::size_t y2 = std::min(height - 1, y + 1);
         for (std::size_t x = 0; x < width; ++x) {
             unsigned char local_min = std::numeric_limits<unsigned char>::max();
             unsigned char local_max = 0;
-            const std::size_t x1 = std::max(x - 1, std::size_t(0));
+            const std::size_t x1 = (x == 0 ? 0 : x - 1);
             const std::size_t x2 = std::min(width - 1, x + 1);
 
             for (std::size_t j = y1; j <= y2; ++j) {
@@ -168,7 +168,7 @@ Image<> binarization_su(const Image<>& image, int window_size,
         }
     }
     const std::size_t threshold_window_size =
-        estimated_stroke_width > 0 ? estimated_stroke_width
+        estimated_stroke_width > 0 ? estimated_stroke_width + 2
                                    : static_cast<std::size_t>(window_size);
 
     /**

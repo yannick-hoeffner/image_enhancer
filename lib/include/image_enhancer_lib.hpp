@@ -98,8 +98,5 @@ struct Image {
 template <class T, std::size_t Align = CACHE_SIZE>
 using AlignedVector = std::vector<T, AlignedAllocator<T, Align>>;
 
-int test_parallel();
-
-int dummy_image_function(Image<>& image);
 
 }  // namespace img_enh
