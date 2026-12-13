@@ -7,6 +7,7 @@
 #include "binarization_niblack.hpp"
 #include "binarization_nick.hpp"
 #include "binarization_sauvola.hpp"
+#include "binarization_su.hpp"
 #include "file_handler.hpp"
 
 const char* flag_usage_string =
@@ -28,6 +29,7 @@ enum MethodFlag {
     niblack,
     nick,
     sauvola,
+    su,
     store_png,
     store_jpg,
     store_bmp,
@@ -48,6 +50,8 @@ MethodFlag parse_argument(const std::string_view argument) {
         return nick;
     } else if (argument == "--bin_sauvola") {
         return sauvola;
+    } else if (argument == "--bin_su") {
+        return su;
     } else if (argument == "--store_png") {
         return store_png;
     } else if (argument == "--store_jpg") {
@@ -115,6 +119,9 @@ int main(int argc, char* argv[]) {
                 break;
             case sauvola:
                 output = img_enh::binarization_sauvola(image);
+                break;
+            case su:
+                output = img_enh::binarization_su(image);
                 break;
             case store_png:
                 is_store_flag = true;
