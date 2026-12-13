@@ -35,7 +35,7 @@ Image<> binarization_su(const Image<>& image, int window_size,
      *  As in section 2.1 of the paper.
      *
      */
-    std::vector<double> contrast(pixel_count);
+    AlignedVector<double> contrast(pixel_count);
     double min_contrast = std::numeric_limits<double>::max();
     double max_contrast = 0.0;
     constexpr double epsilon = 1e-16;
@@ -77,7 +77,9 @@ Image<> binarization_su(const Image<>& image, int window_size,
      *  IEEE Transactions on System, Man, Cybernetics, 19(1):62–66, January
      *  1978.
      */
-    std::vector<bool> high_contrast(pixel_count, false);
+    std::vector<bool> high_contrast(
+        pixel_count,
+        false);  // std::vector<bool> is special, thus no AlignedVector
     const double contrast_range = max_contrast - min_contrast;
     if (contrast_range > 0.0) {
         std::array<std::size_t, 256> histogram{};
@@ -136,7 +138,7 @@ Image<> binarization_su(const Image<>& image, int window_size,
      * Preparation for step 3: estimate stroke width from horizontal contrast
      * peaks.
      */
-    std::vector<std::size_t> distance_histogram(width + 1, 0);
+    AlignedVector<std::size_t> distance_histogram(width + 1, 0);
     for (std::size_t y = 0; y < height; ++y) {
         bool have_previous_peak = false;
         std::size_t previous_peak_x = 0;
@@ -172,9 +174,9 @@ Image<> binarization_su(const Image<>& image, int window_size,
     /**
      *  Precompute integral images to speed up computations in step 2.3
      */
-    std::vector<std::uint64_t> count_integral(pixel_count, 0);
-    std::vector<std::uint64_t> intensity_integral(pixel_count, 0);
-    std::vector<std::uint64_t> squared_intensity_integral(pixel_count, 0);
+    AlignedVector<std::uint64_t> count_integral(pixel_count, 0);
+    AlignedVector<std::uint64_t> intensity_integral(pixel_count, 0);
+    AlignedVector<std::uint64_t> squared_intensity_integral(pixel_count, 0);
     for (std::size_t y = 0; y < height; ++y) {
         std::uint64_t row_count = 0;
         std::uint64_t row_intensity = 0;

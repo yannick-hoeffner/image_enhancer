@@ -29,8 +29,8 @@ Image<> binarization_sauvola(const Image<>& image, int window_size, double k,
 
     const std::size_t width = image.width;
     const std::size_t height = image.height;
-    std::vector<std::uint64_t> integral_image(width * height, 0);
-    std::vector<std::uint64_t> squared_integral_image(width * height, 0);
+    AlignedVector<std::uint64_t> integral_image(width * height, 0);
+    AlignedVector<std::uint64_t> squared_integral_image(width * height, 0);
 
     // First pass computes the integral images of intensities and their squares
     for (std::size_t y = 0; y < height; ++y) {

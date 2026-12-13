@@ -24,8 +24,8 @@ Image<> binarization_niblack(const Image<>& image, int window_size, double k) {
 
     const std::size_t width = image.width;
     const std::size_t height = image.height;
-    std::vector<std::uint64_t> integral_image(width * height, 0);
-    std::vector<std::uint64_t> squared_integral_image(width * height, 0);
+    AlignedVector<std::uint64_t> integral_image(width * height, 0);
+    AlignedVector<std::uint64_t> squared_integral_image(width * height, 0);
 
     // 1. First pass computes the integral images of intensities and their
     // squares

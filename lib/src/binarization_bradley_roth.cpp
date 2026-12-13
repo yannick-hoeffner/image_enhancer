@@ -24,7 +24,7 @@ Image<> binarization_bradley_roth(const Image<>& image, int window_size,
 
     const std::size_t width = image.width;
     const std::size_t height = image.height;
-    std::vector<std::uint64_t> integral_image(width * height, 0);
+    AlignedVector<std::uint64_t> integral_image(width * height, 0);
 
     // 1. First pass computes the integral image
     for (std::size_t y = 0; y < height; ++y) {

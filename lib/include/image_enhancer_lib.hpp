@@ -3,6 +3,9 @@
 #include <cstddef>
 #include <memory>
 #include <new>
+#include <vector>
+
+#include "aligned_allocator.hpp"
 
 namespace img_enh {
 
@@ -86,6 +89,14 @@ struct Image {
         return data.get() + (y * width + x) * channels;
     }
 };
+
+/**
+ * Custom aligned vector using AlignedAllocator.
+ * @tparam T Data type of the vector elements.
+ * @tparam Align Memory alignment in bytes.
+ */
+template <class T, std::size_t Align = CACHE_SIZE>
+using AlignedVector = std::vector<T, AlignedAllocator<T, Align>>;
 
 int test_parallel();
 
